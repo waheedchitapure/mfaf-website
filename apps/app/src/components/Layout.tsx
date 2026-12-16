@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router";
-import { Briefcase, ChevronsUpDown, ClipboardList, Home, LogOut, Menu, PackageOpen, Repeat, UserRound, Wallet } from "lucide-react";
+import { ChevronsUpDown, Home, LayoutGrid, LogOut, Repeat, UserRound, type LucideIcon } from "lucide-react";
+import { LOOKS } from "~/lib/looks";
 import { moduleByTable } from "~/lib/modules";
 import { useApp, useData } from "~/lib/app";
 import { roleLabel } from "~/lib/rules";
@@ -18,18 +19,18 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const nav = [
     { to: "/", label: "Home", icon: Home, end: true },
-    { to: "/m/cases", label: "Cases", icon: Briefcase },
-    { to: "/money", label: "Money", icon: Wallet, badge: pending },
-    { to: "/m/tasks", label: "Tasks", icon: ClipboardList },
-    { to: "/more", label: "More", icon: Menu },
+    { to: "/m/cases", label: "Cases", icon: LOOKS.cases.icon, color: LOOKS.cases.color },
+    { to: "/money", label: "Money", icon: LOOKS.money.icon, color: LOOKS.money.color, badge: pending },
+    { to: "/m/tasks", label: "Tasks", icon: LOOKS.tasks.icon, color: LOOKS.tasks.color },
+    { to: "/more", label: "More", icon: LayoutGrid },
   ];
   const mod = (t: string) => {
     const m = moduleByTable(t)!;
-    return { to: `/m/${m.path}`, label: m.title, icon: m.icon };
+    return { to: `/m/${m.path}`, label: m.title, icon: m.icon, color: LOOKS[t as keyof typeof LOOKS].color };
   };
-  const groups: { title: string; items: { to: string; label: string; icon: typeof Home; badge?: number; end?: boolean }[] }[] = [
-    { title: "", items: [{ to: "/", label: "Home", icon: Home, end: true }, { to: "/money", label: "Money", icon: Wallet, badge: pending }] },
-    { title: "Help work", items: ["cases", "enquiries", "beneficiaries"].map(mod).concat({ to: "/ration", label: "Monthly ration", icon: PackageOpen }) },
+  const groups: { title: string; items: { to: string; label: string; icon: LucideIcon; color?: string; badge?: number; end?: boolean }[] }[] = [
+    { title: "", items: [{ to: "/", label: "Home", icon: Home, end: true }, { to: "/money", label: "Money", icon: LOOKS.money.icon, color: LOOKS.money.color, badge: pending }] },
+    { title: "Help work", items: ["cases", "enquiries", "beneficiaries"].map(mod).concat({ to: "/ration", label: "Monthly ration", icon: LOOKS.ration.icon, color: LOOKS.ration.color }) },
     { title: "Team", items: ["tasks", "volunteers", "activities", "meetings"].map(mod) },
     { title: "Office", items: ["notices", "documents", "events"].map(mod) },
   ];
@@ -52,7 +53,9 @@ export function Layout({ children }: { children: ReactNode }) {
                     `flex items-center gap-3 rounded-lg px-3 py-[min(.5rem,0.75vh)] text-[14px] transition ${isActive ? "bg-gold-400/15 text-gold-200" : "text-gold-100/70 hover:bg-white/5"}`
                   }
                 >
-                  <n.icon className="h-[18px] w-[18px]" />
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-white" style={{ background: n.color ?? "#a9822f" }}>
+                    <n.icon className="h-3.5 w-3.5" />
+                  </span>
                   {n.label}
                   {!!n.badge && <span className="ms-auto rounded-full bg-gold-400 px-2 text-[11px] font-bold text-navy-900">{n.badge}</span>}
                 </NavLink>
@@ -87,8 +90,14 @@ export function Layout({ children }: { children: ReactNode }) {
           >
             {({ isActive }) => (
               <>
-                <span className={`grid h-8 w-12 place-items-center rounded-full transition ${isActive ? "bg-gold-200/70" : ""}`}>
-                  <n.icon className="h-5 w-5" />
+                <span
+                  className="grid h-8 w-12 place-items-center rounded-full transition"
+                  style={{
+                    color: "color" in n ? n.color : "#0f2a44",
+                    background: isActive ? `color-mix(in srgb, ${"color" in n ? n.color : "#c9a14a"} 18%, white)` : undefined,
+                  }}
+                >
+                  <n.icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.4 : 2} />
                 </span>
                 {n.label}
                 {"badge" in n && Number(n.badge) > 0 && (

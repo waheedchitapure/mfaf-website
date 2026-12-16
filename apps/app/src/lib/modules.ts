@@ -1,6 +1,5 @@
-import {
-  Briefcase, CalendarClock, ClipboardList, FileBadge, HandHeart, Inbox, Megaphone, PackageCheck, Users2, UsersRound, type LucideIcon,
-} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { LOOKS } from "./looks";
 import type { Row, Session, TableName } from "./types";
 
 /**
@@ -64,7 +63,7 @@ export const MODULES: ModuleDef[] = [
     path: "cases",
     title: "Cases",
     singular: "Case",
-    icon: Briefcase,
+    icon: LOOKS.cases.icon,
     intro: "Help requests from families: verify, approve, pay and close.",
     fields: [
       { key: "title", label: "Short title", type: "text", required: true, placeholder: "e.g. Kidney stone surgery for Mr. A" , wide: true },
@@ -111,7 +110,7 @@ export const MODULES: ModuleDef[] = [
     path: "enquiries",
     title: "Enquiries",
     singular: "Enquiry",
-    icon: Inbox,
+    icon: LOOKS.enquiries.icon,
     intro: "Calls, WhatsApp messages and website enquiries to follow up.",
     fields: [
       { key: "name", label: "Name", type: "text", required: true },
@@ -148,7 +147,7 @@ export const MODULES: ModuleDef[] = [
     path: "volunteers",
     title: "Volunteers",
     singular: "Volunteer",
-    icon: UsersRound,
+    icon: LOOKS.volunteers.icon,
     intro: "Applications from the website form and people who help on the ground.",
     fields: [
       { key: "full_name", label: "Full name", type: "text", required: true },
@@ -187,7 +186,7 @@ export const MODULES: ModuleDef[] = [
     path: "beneficiaries",
     title: "Beneficiaries",
     singular: "Beneficiary",
-    icon: HandHeart,
+    icon: LOOKS.beneficiaries.icon,
     intro: "Families we support regularly (monthly ration, medicines, fees).",
     fields: [
       { key: "name", label: "Name", type: "text", required: true },
@@ -219,7 +218,7 @@ export const MODULES: ModuleDef[] = [
     path: "tasks",
     title: "Tasks",
     singular: "Task",
-    icon: ClipboardList,
+    icon: LOOKS.tasks.icon,
     intro: "Who is doing what, and by when.",
     fields: [
       { key: "title", label: "Task", type: "text", required: true, wide: true },
@@ -248,7 +247,7 @@ export const MODULES: ModuleDef[] = [
     path: "activities",
     title: "Activities",
     singular: "Activity",
-    icon: PackageCheck,
+    icon: LOOKS.activities.icon,
     intro: "Ration drives, camps and events, with photos and a short report (needed for 12A/80G).",
     fields: [
       { key: "title", label: "Title", type: "text", required: true, wide: true },
@@ -272,7 +271,7 @@ export const MODULES: ModuleDef[] = [
     path: "meetings",
     title: "Meetings",
     singular: "Meeting",
-    icon: Users2,
+    icon: LOOKS.meetings.icon,
     intro: "Board meetings, decisions and minutes.",
     managerOnly: true,
     fields: [
@@ -295,7 +294,7 @@ export const MODULES: ModuleDef[] = [
     path: "notices",
     title: "Notices",
     singular: "Notice",
-    icon: Megaphone,
+    icon: LOOKS.notices.icon,
     intro: "Announcements for the whole team.",
     managerOnly: true,
     fields: [
@@ -313,7 +312,7 @@ export const MODULES: ModuleDef[] = [
     path: "documents",
     title: "Documents",
     singular: "Document",
-    icon: FileBadge,
+    icon: LOOKS.documents.icon,
     intro: "Registration, tax and bank papers, with renewal dates.",
     managerOnly: true,
     fields: [
@@ -333,7 +332,7 @@ export const MODULES: ModuleDef[] = [
     path: "calendar",
     title: "Calendar",
     singular: "Date",
-    icon: CalendarClock,
+    icon: LOOKS.events.icon,
     intro: "Deadlines and important dates: 12A/80G filing, audit, ITR, meetings.",
     managerOnly: true,
     fields: [

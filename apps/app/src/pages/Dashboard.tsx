@@ -9,6 +9,8 @@ import { moduleByTable } from "~/lib/modules";
 import type { Donation, Expense, Row } from "~/lib/types";
 import { monthKey, niceDate, rupees, today } from "~/lib/rules";
 import { ErrorNote } from "~/components/ui";
+import { IconTile } from "~/components/IconTile";
+import { LOOKS } from "~/lib/looks";
 
 interface Data {
   donations: Donation[];
@@ -106,18 +108,18 @@ export default function Dashboard() {
       <div className="min-w-0 space-y-5">
       <div className="grid grid-cols-5 gap-2">
         {[
-          { to: "/m/cases/new", icon: Briefcase, label: "Case" },
-          { to: "/donations/new", icon: HandCoins, label: "Donation" },
-          { to: "/expenses/new", icon: Receipt, label: "Expense" },
-          { to: "/m/enquiries/new", icon: Inbox, label: "Enquiry" },
-          { to: "/m/tasks/new", icon: ClipboardList, label: "Task" },
+          { to: "/m/cases/new", look: LOOKS.cases, label: "Case" },
+          { to: "/donations/new", look: LOOKS.donations, label: "Donation" },
+          { to: "/expenses/new", look: LOOKS.expenses, label: "Expense" },
+          { to: "/m/enquiries/new", look: LOOKS.enquiries, label: "Enquiry" },
+          { to: "/m/tasks/new", look: LOOKS.tasks, label: "Task" },
         ].map((q) => (
-          <Link key={q.to} to={q.to} className="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-2.5 text-center shadow-sm ring-1 ring-navy-800/5">
-            <span className="relative grid h-10 w-10 place-items-center rounded-xl bg-navy-800 text-gold-300">
-              <q.icon className="h-5 w-5" />
-              <Plus className="absolute -right-1 -bottom-1 h-4 w-4 rounded-full bg-gold-400 p-0.5 text-navy-900" />
+          <Link key={q.to} to={q.to} className="flex flex-col items-center gap-1.5 rounded-2xl bg-white py-2.5 text-center shadow-sm ring-1 ring-navy-800/5 transition active:scale-[.96]">
+            <span className="relative">
+              <IconTile look={q.look} />
+              <Plus className="absolute -right-1.5 -bottom-1.5 h-5 w-5 rounded-full bg-white p-0.5 text-navy-900 shadow" strokeWidth={3} />
             </span>
-            <span className="text-[11.5px] font-medium text-navy-800">{q.label}</span>
+            <span className="text-[11.5px] font-semibold text-navy-800">{q.label}</span>
           </Link>
         ))}
       </div>
