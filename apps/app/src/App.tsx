@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router";
+import { Fragment, lazy, Suspense, type ReactNode } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { AppProvider, Splash } from "./lib/app";
 import { Layout } from "./components/Layout";
 import Login from "./pages/Login";
@@ -21,6 +21,12 @@ const ModuleForm = lazy(() => import("./pages/ModuleForm"));
 const ModuleView = lazy(() => import("./pages/ModuleView"));
 const Ration = lazy(() => import("./pages/Ration"));
 const Money = lazy(() => import("./pages/Money"));
+
+/** Remount when the address changes, so one module never shows another's data. */
+function PerPage({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return <Fragment key={pathname}>{children}</Fragment>;
+}
 
 export function App() {
   return (
@@ -48,10 +54,10 @@ export function App() {
                 <Route path="/more" element={<More />} />
                 <Route path="/money" element={<Money />} />
                 <Route path="/ration" element={<Ration />} />
-                <Route path="/m/:module" element={<ModuleList />} />
-                <Route path="/m/:module/new" element={<ModuleForm />} />
-                <Route path="/m/:module/:id" element={<ModuleView />} />
-                <Route path="/m/:module/:id/edit" element={<ModuleForm />} />
+                <Route path="/m/:module" element={<PerPage><ModuleList /></PerPage>} />
+                <Route path="/m/:module/new" element={<PerPage><ModuleForm /></PerPage>} />
+                <Route path="/m/:module/:id" element={<PerPage><ModuleView /></PerPage>} />
+                <Route path="/m/:module/:id/edit" element={<PerPage><ModuleForm /></PerPage>} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
