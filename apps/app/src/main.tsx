@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import { App } from "./App";
 import "./index.css";
+import "./lib/install";
 
 // After a new version is published, an open tab may ask for a file that no longer exists: reload once.
 window.addEventListener("vite:preloadError", (e) => {

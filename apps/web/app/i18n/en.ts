@@ -20,6 +20,7 @@ const en = {
     home: "Home",
   },
   hero: {
+    spin: "Drag the heart to spin it",
     eyebrow: "Registered non-profit · Pune, India",
     title1: "Compassion today.",
     title2: "A better tomorrow.",

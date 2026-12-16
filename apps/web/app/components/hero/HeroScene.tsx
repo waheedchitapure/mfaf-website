@@ -55,7 +55,7 @@ export default function HeroScene({ onReady }: { onReady?: () => void }) {
     s.bezierCurveTo(0.04, 1.0, 0.22, 1.2, 0.52, 1.2);
     s.bezierCurveTo(0.86, 1.2, 1.3, 0.92, 1.3, 0.38);
     s.bezierCurveTo(1.3, -0.32, 0.35, -0.78, 0, -1.15);
-    const heartGeo = new ExtrudeGeometry(s, { depth: 0.32, bevelEnabled: true, bevelThickness: 0.28, bevelSize: 0.24, bevelSegments: 8, curveSegments: 40 });
+    const heartGeo = new ExtrudeGeometry(s, { depth: 0.6, bevelEnabled: true, bevelThickness: 0.28, bevelSize: 0.24, bevelSegments: 8, curveSegments: 40 });
     heartGeo.center();
     heartGeo.computeVertexNormals();
     const gold = new MeshPhysicalMaterial({ color: 0xcf9a3e, metalness: 1, roughness: 0.36, clearcoat: 0.3, clearcoatRoughness: 0.25, envMapIntensity: 0.5 });
@@ -125,6 +125,46 @@ export default function HeroScene({ onReady }: { onReady?: () => void }) {
     };
     window.addEventListener("pointermove", onPointer, { passive: true });
 
+    // Drag with a finger or mouse to spin the heart; it keeps turning after a flick.
+    // "pan-y" leaves vertical swipes for page scrolling.
+    let spin = 0;
+    let velocity = 0;
+    let dragging = false;
+    let lastX = 0;
+    let lastMove = 0;
+    el.style.touchAction = "pan-y";
+    el.style.cursor = "grab";
+    el.style.userSelect = "none";
+    const onDown = (e: PointerEvent) => {
+      dragging = true;
+      velocity = 0;
+      lastX = e.clientX;
+      lastMove = performance.now();
+      el.setPointerCapture(e.pointerId);
+      el.style.cursor = "grabbing";
+    };
+    const onDrag = (e: PointerEvent) => {
+      if (!dragging) return;
+      const turn = ((e.clientX - lastX) / Math.max(el.clientWidth, 1)) * Math.PI * 2.4;
+      const now = performance.now();
+      velocity = turn / Math.max((now - lastMove) / 1000, 0.008);
+      spin += turn;
+      lastX = e.clientX;
+      lastMove = now;
+    };
+    const onUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      el.style.cursor = "grab";
+      // A finger that stopped before lifting should not fling the heart.
+      velocity = performance.now() - lastMove > 90 ? 0 : MathUtils.clamp(velocity, -18, 18);
+    };
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onDrag);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+    let baseY = 0;
+
     // Render only while on screen, to save battery.
     let visible = true;
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: "100px" });
@@ -142,7 +182,12 @@ export default function HeroScene({ onReady }: { onReady?: () => void }) {
       if (!visible || document.hidden) return;
       const t = (now - t0) / 1000;
       const scroll = Math.min(window.scrollY / window.innerHeight, 1.2);
-      heart.rotation.y = MathUtils.damp(heart.rotation.y, pointer.x * 0.5 + scroll * Math.PI * 1.2 + Math.sin(t * 0.6) * 0.22, 3, dt);
+      baseY = MathUtils.damp(baseY, (dragging ? 0 : pointer.x * 0.35 + Math.sin(t * 0.6) * 0.22) + scroll * Math.PI * 1.2, 3, dt);
+      if (!dragging) {
+        spin += velocity * dt;
+        velocity *= Math.exp(-1.6 * dt);
+      }
+      heart.rotation.y = baseY + spin;
       heart.rotation.x = MathUtils.damp(heart.rotation.x, -pointer.y * 0.25, 3, dt);
       heart.position.y = 0.18 + Math.sin(t * 1.1) * 0.035;
       for (const a of arcs) a.mesh.rotation.z += dt * a.speed;
@@ -164,6 +209,10 @@ export default function HeroScene({ onReady }: { onReady?: () => void }) {
       io.disconnect();
       ro.disconnect();
       window.removeEventListener("pointermove", onPointer);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onDrag);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
       heartGeo.dispose();
       gold.dispose();
       arcs.forEach((a) => {
@@ -180,5 +229,5 @@ export default function HeroScene({ onReady }: { onReady?: () => void }) {
     };
   }, []);
 
-  return <div ref={host} className="absolute inset-0" aria-hidden />;
+  return <div ref={host} data-heart className="absolute inset-0" aria-hidden />;
 }

@@ -4,6 +4,7 @@ import { useApp } from "~/lib/app";
 import type { Member } from "~/lib/types";
 import { roleLabel } from "~/lib/rules";
 import { ErrorNote } from "~/components/ui";
+import { InstallApp } from "~/components/InstallApp";
 
 export default function Login() {
   const { backend } = useApp();
@@ -87,6 +88,7 @@ export default function Login() {
           )}
           {error && <div className="mt-4"><ErrorNote>{error}</ErrorNote></div>}
         </div>
+        <div className="mt-4"><InstallApp /></div>
         <p className="mt-6 flex items-center justify-center gap-2 text-[12.5px] text-gold-100/50">
           <ShieldCheck className="h-4 w-4" /> Private to foundation members
         </p>

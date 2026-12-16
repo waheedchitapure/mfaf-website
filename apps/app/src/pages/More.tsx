@@ -1,9 +1,10 @@
 import { Link } from "react-router";
-import { Download, LogOut, RotateCcw } from "lucide-react";
+import { LogOut, RotateCcw } from "lucide-react";
 import { useApp } from "~/lib/app";
 import { LOOKS, type Look } from "~/lib/looks";
 import { roleLabel } from "~/lib/rules";
 import { IconTile } from "~/components/IconTile";
+import { InstallApp } from "~/components/InstallApp";
 
 interface Tile { to: string; label: string; hint: string; look: Look }
 
@@ -80,14 +81,7 @@ export default function More() {
         </section>
       ))}
 
-      <div className="card mt-6 p-5">
-        <p className="flex items-center gap-2 font-semibold text-navy-800"><Download className="h-5 w-5 text-gold-600" /> Install on your phone</p>
-        <ul className="mt-2 list-disc space-y-1 ps-5 text-[14px] text-muted">
-          <li>Android (Chrome): menu ⋮ → <b>Add to Home screen</b> / <b>Install app</b></li>
-          <li>iPhone (Safari): Share → <b>Add to Home Screen</b></li>
-        </ul>
-        <p className="mt-2 text-[13px] text-muted">No Play Store needed. It opens like a normal app.</p>
-      </div>
+      <div className="mt-6"><InstallApp /></div>
 
       <div className="mt-4 space-y-2">
         <button type="button" className="btn-ghost w-full text-red-700" onClick={() => backend.signOut()}><LogOut className="h-5 w-5" /> Log out</button>

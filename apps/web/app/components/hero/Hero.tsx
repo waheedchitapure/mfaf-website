@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { Link } from "react-router";
-import { ArrowRight, Heart, ShieldCheck } from "lucide-react";
+import { ArrowRight, Heart, Rotate3d, ShieldCheck } from "lucide-react";
 import { localePath, useLang } from "~/i18n";
 import { site } from "~/site";
 import { LogoMark } from "../Logo";
@@ -32,7 +32,7 @@ function useCan3D() {
     };
     const events = ["pointermove", "pointerdown", "touchstart", "scroll", "keydown"] as const;
     events.forEach((e) => window.addEventListener(e, start, { once: true, passive: true }));
-    const timer = window.setTimeout(start, 4500);
+    const timer = window.setTimeout(start, 3000);
     const cleanup = () => {
       clearTimeout(timer);
       events.forEach((e) => window.removeEventListener(e, start));
@@ -90,6 +90,12 @@ export function Hero() {
                 <HeroScene onReady={() => setReady(true)} />
               </Suspense>
             </div>
+          )}
+          {ready && (
+            <p className="pointer-events-none absolute inset-x-0 bottom-[2%] flex items-center justify-center gap-2 text-[12.5px] text-gold-200/70">
+              <Rotate3d className="h-4 w-4" />
+              {t.hero.spin}
+            </p>
           )}
         </div>
 
