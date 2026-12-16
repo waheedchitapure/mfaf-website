@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router";
-import { BarChart3, CheckCheck, HandCoins, Home, Menu, Receipt } from "lucide-react";
+import { Briefcase, ClipboardList, Home, Menu, Wallet } from "lucide-react";
+import { MODULES } from "~/lib/modules";
 import { useApp, useData } from "~/lib/app";
 import { roleLabel } from "~/lib/rules";
 
@@ -17,11 +18,15 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const nav = [
     { to: "/", label: "Home", icon: Home, end: true },
-    { to: "/donations", label: "Donations", icon: HandCoins },
-    { to: "/expenses", label: "Expenses", icon: Receipt },
-    manager
-      ? { to: "/approvals", label: "Approve", icon: CheckCheck, badge: pending }
-      : { to: "/reports", label: "Reports", icon: BarChart3 },
+    { to: "/m/cases", label: "Cases", icon: Briefcase },
+    { to: "/money", label: "Money", icon: Wallet, badge: pending },
+    { to: "/m/tasks", label: "Tasks", icon: ClipboardList },
+    { to: "/more", label: "More", icon: Menu },
+  ];
+  const sideNav = [
+    nav[0],
+    nav[2],
+    ...MODULES.map((m) => ({ to: `/m/${m.path}`, label: m.title, icon: m.icon })),
     { to: "/more", label: "More", icon: Menu },
   ];
 
@@ -30,8 +35,8 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* desktop sidebar */}
       <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col bg-navy-900 p-5 text-gold-100 lg:flex">
         <Brand />
-        <nav className="mt-8 flex flex-col gap-1">
-          {[...nav.slice(0, 4), ...(manager ? [{ to: "/reports", label: "Reports", icon: BarChart3 }] : []), nav[4]].map((n) => (
+        <nav className="mt-6 flex flex-col gap-0.5 overflow-y-auto">
+          {sideNav.map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
@@ -42,7 +47,7 @@ export function Layout({ children }: { children: ReactNode }) {
             >
               <n.icon className="h-5 w-5" />
               {n.label}
-              {"badge" in n && !!n.badge && <span className="ms-auto rounded-full bg-gold-400 px-2 text-[12px] font-bold text-navy-900">{n.badge}</span>}
+              {"badge" in n && Number(n.badge) > 0 && <span className="ms-auto rounded-full bg-gold-400 px-2 text-[12px] font-bold text-navy-900">{String(n.badge)}</span>}
             </NavLink>
           ))}
         </nav>
@@ -80,8 +85,8 @@ export function Layout({ children }: { children: ReactNode }) {
                   <n.icon className="h-5 w-5" />
                 </span>
                 {n.label}
-                {"badge" in n && !!n.badge && (
-                  <span className="absolute top-1.5 right-[calc(50%-22px)] min-w-5 rounded-full bg-red-600 px-1 text-center text-[11px] font-bold text-white">{n.badge}</span>
+                {"badge" in n && Number(n.badge) > 0 && (
+                  <span className="absolute top-1.5 right-[calc(50%-22px)] min-w-5 rounded-full bg-red-600 px-1 text-center text-[11px] font-bold text-white">{String(n.badge)}</span>
                 )}
               </>
             )}

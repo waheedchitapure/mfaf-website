@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Backend, Donation, Expense, Member, Session } from "./types";
+import type { Backend, Donation, Expense, Member, Row, Session } from "./types";
 import { validateDonation } from "./rules";
 
 function fail(error: { message: string } | null): asserts error is null {
@@ -107,6 +107,37 @@ export function makeSupabaseBackend(url: string, key: string): Backend {
       const { data, error } = await sb.from("audit_log").select("id, at, user_id, table_name, row_id, action").order("at", { ascending: false }).limit(200);
       fail(error);
       return data ?? [];
+    },
+
+    async list(table) {
+      const { data, error } = await sb.from(table).select("*").order("created_at", { ascending: false }).limit(2000);
+      fail(error);
+      return data as Row[];
+    },
+    async insert(table, row) {
+      const { data, error } = await sb.from(table).insert(row).select().single();
+      fail(error);
+      return data as Row;
+    },
+    async update(table, id, patch) {
+      const { error } = await sb.from(table).update(patch).eq("id", id);
+      fail(error);
+    },
+    async remove(table, id) {
+      const { error } = await sb.from(table).delete().eq("id", id);
+      fail(error);
+    },
+    async upload(file) {
+      const path = `${crypto.randomUUID()}/${file.name.replace(/[^\w.-]/g, "_")}`;
+      const { error } = await sb.storage.from("files").upload(path, file, { contentType: file.type });
+      fail(error);
+      return path;
+    },
+    async fileUrl(path) {
+      const bucket = path.startsWith("bills/") ? "bills" : "files";
+      const { data, error } = await sb.storage.from(bucket).createSignedUrl(path.replace(/^bills\//, ""), 300);
+      fail(error);
+      return data.signedUrl;
     },
   };
 }

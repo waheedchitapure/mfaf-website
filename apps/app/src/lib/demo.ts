@@ -1,7 +1,9 @@
 import Dexie, { type Table } from "dexie";
 import type {
-  AuditEntry, Backend, Donation, DonationInput, Expense, ExpenseInput, Member, MemberInput, Session,
+  AuditEntry, Backend, Donation, DonationInput, Expense, ExpenseInput, Member, MemberInput, Row, Session, TableName,
 } from "./types";
+import { TABLES } from "./types";
+import { canDelete, canWrite, MANAGER_CASE_STATUS } from "./policy";
 import { fyOf, validateDonation } from "./rules";
 
 /**
@@ -15,6 +17,7 @@ class DemoDb extends Dexie {
   audit!: Table<AuditEntry, number>;
   bills!: Table<{ path: string; blob: Blob }, string>;
   meta!: Table<{ key: string; value: unknown }, string>;
+  files!: Table<{ path: string; blob: Blob }, string>;
   constructor() {
     super("mfaf-demo");
     this.version(1).stores({
@@ -25,6 +28,13 @@ class DemoDb extends Dexie {
       bills: "path",
       meta: "key",
     });
+    this.version(2).stores({
+      files: "path",
+      ...Object.fromEntries(TABLES.map((t) => [t, "id, created_at"])),
+    });
+  }
+  t(name: TableName) {
+    return this.table<Row, string>(name);
   }
 }
 
@@ -81,7 +91,8 @@ function redact(d: Donation, s: Session): Donation {
   return rest as Donation;
 }
 
-export const demoBackend: Backend = {
+type Generic = "list" | "insert" | "update" | "remove" | "upload" | "fileUrl";
+const base = {
   mode: "demo",
   getSession,
   onAuthChange(cb) {
@@ -199,7 +210,52 @@ export const demoBackend: Backend = {
     if (s.member.role !== "admin") return [];
     return db.audit.orderBy("at").reverse().limit(200).toArray();
   },
-};
+} satisfies Omit<Backend, Generic>;
+
+const generic = {
+  async list(table: TableName) {
+    await current();
+    return (await db.t(table).toArray()).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  },
+  async insert(table: TableName, row: Partial<Row>) {
+    const s = await current();
+    if (!canWrite(table, s.member.role)) throw new Error("Only an admin or approver can add this.");
+    if (table === "cases" && MANAGER_CASE_STATUS.includes(String(row.status)) && !isManager(s)) row.status = "new";
+    const full = { ...row, id: uid(), created_by: s.userId, created_at: now(), updated_at: now() } as Row;
+    await db.t(table).add(full);
+    if (table !== "notes" && table !== "attachments") await audit(s, table, full.id, "insert");
+    return full;
+  },
+  async update(table: TableName, id: string, patch: Partial<Row>) {
+    const s = await current();
+    if (!canWrite(table, s.member.role)) throw new Error("Only an admin or approver can change this.");
+    const old = await db.t(table).get(id);
+    if (!old) throw new Error("Not found");
+    if (table === "cases" && patch.status && patch.status !== old.status && MANAGER_CASE_STATUS.includes(String(patch.status)) && !isManager(s))
+      throw new Error("Only an admin or approver can approve, reject or close a case.");
+    await db.t(table).update(id, { ...patch, updated_at: now() });
+    await audit(s, table, id, patch.status && patch.status !== old.status ? `set ${patch.status}` : "update");
+  },
+  async remove(table: TableName, id: string) {
+    const s = await current();
+    if (!canDelete(table, s.member.role)) throw new Error("Only the admin can delete.");
+    await db.t(table).delete(id);
+    await audit(s, table, id, "delete");
+  },
+  async upload(file: File) {
+    await current();
+    const path = `${uid()}/${file.name}`;
+    await db.files.put({ path, blob: file });
+    return path;
+  },
+  async fileUrl(path: string) {
+    const row = (await db.files.get(path)) ?? (await db.bills.get(path));
+    if (!row) throw new Error("File not found");
+    return URL.createObjectURL(row.blob);
+  },
+} satisfies Pick<Backend, Generic>;
+
+export const demoBackend: Backend = { ...base, ...generic };
 
 export async function resetDemo() {
   await db.delete();

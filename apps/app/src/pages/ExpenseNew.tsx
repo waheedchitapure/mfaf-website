@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { Camera } from "lucide-react";
-import { useApp } from "~/lib/app";
+import { useApp, useData } from "~/lib/app";
+import type { Row } from "~/lib/types";
 import type { Category, ExpenseInput, Mode } from "~/lib/types";
 import { categoryLabel, modeLabel, today } from "~/lib/rules";
 import { ErrorNote, PageTitle } from "~/components/ui";
@@ -15,6 +16,8 @@ export default function ExpenseNew() {
   const [error, setError] = useState<string | null>(null);
   const [bill, setBill] = useState<File | null>(null);
   const manager = session!.member.role !== "member";
+  const [params] = useSearchParams();
+  const { data: cases } = useData(async (b) => (await b.list("cases")).filter((c) => !["closed", "rejected"].includes(String(c.status))), [] as Row[]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -28,6 +31,7 @@ export default function ExpenseNew() {
       mode: s("mode") as Mode,
       reference: s("reference") || null,
       description: s("description") || null,
+      case_id: s("case_id") || null,
     };
     setError(null);
     if (!(input.amount > 0)) return setError("Amount must be more than 0.");
@@ -65,6 +69,12 @@ export default function ExpenseNew() {
             </select>
           </label>
           <label className="label">UTR / cheque no.<input name="reference" maxLength={60} className="field" /></label>
+          <label className="label sm:col-span-2">For case (optional)
+            <select name="case_id" key={cases.length} defaultValue={params.get("case_id") ?? ""} className="field">
+              <option value="">Not linked to a case</option>
+              {cases.map((c) => <option key={c.id} value={c.id}>{String(c.title)}</option>)}
+            </select>
+          </label>
         </div>
         <label className="label">What was it for?<textarea name="description" rows={2} maxLength={300} placeholder="e.g. School fees for 1 student, Class 8" className="field" /></label>
 

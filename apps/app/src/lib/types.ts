@@ -44,6 +44,7 @@ export interface Expense {
   reference: string | null;
   description: string | null;
   bill_path: string | null;
+  case_id?: string | null;
   status: Exclude<Status, "cancelled">;
   review_note: string | null;
   created_by: string;
@@ -63,7 +64,7 @@ export type DonationInput = Pick<
   Donation,
   "donated_on" | "donor_name" | "donor_pan" | "donor_phone" | "donor_address" | "company" | "amount" | "mode" | "reference" | "purpose" | "notes"
 >;
-export type ExpenseInput = Pick<Expense, "spent_on" | "category" | "paid_to" | "amount" | "mode" | "reference" | "description">;
+export type ExpenseInput = Pick<Expense, "spent_on" | "category" | "paid_to" | "amount" | "mode" | "reference" | "description" | "case_id">;
 export type MemberInput = Pick<Member, "email" | "full_name" | "phone" | "role" | "active">;
 
 export interface Session {
@@ -92,4 +93,26 @@ export interface Backend {
   listMembers(): Promise<Member[]>;
   saveMember(input: MemberInput, id?: string): Promise<void>;
   listAudit(): Promise<AuditEntry[]>;
+  // generic team records (cases, tasks, volunteers, ...)
+  list(table: TableName): Promise<Row[]>;
+  insert(table: TableName, row: Partial<Row>): Promise<Row>;
+  update(table: TableName, id: string, patch: Partial<Row>): Promise<void>;
+  remove(table: TableName, id: string): Promise<void>;
+  upload(file: File): Promise<string>;
+  fileUrl(path: string): Promise<string>;
+}
+
+export const TABLES = [
+  "cases", "enquiries", "volunteers", "beneficiaries", "ration", "tasks",
+  "meetings", "activities", "notices", "documents", "events", "notes", "attachments",
+] as const;
+export type TableName = (typeof TABLES)[number];
+
+/** A record in any team table. Every row has these; the rest depends on the table. */
+export interface Row {
+  id: string;
+  created_by: string;
+  created_at: string;
+  updated_at?: string;
+  [key: string]: unknown;
 }

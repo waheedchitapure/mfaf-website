@@ -41,13 +41,30 @@ export default function Volunteer() {
       message: get("message"),
     };
 
-    if (site.formEndpoint) {
+    if (site.supabase) {
       setStatus("sending");
       try {
-        const res = await fetch(site.formEndpoint, {
+        const res = await fetch(`${site.supabase.url}/rest/v1/volunteers`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(application),
+          headers: {
+            "Content-Type": "application/json",
+            apikey: site.supabase.anonKey,
+            Authorization: `Bearer ${site.supabase.anonKey}`,
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            full_name: application.name,
+            phone: application.mobile,
+            email: application.email || null,
+            city: application.city,
+            pincode: application.pincode,
+            profession: application.profession,
+            blood_group: application.bloodGroup || null,
+            skills: application.helpWith.join(", ") || null,
+            message: application.message || null,
+            source: "website",
+            status: "new",
+          }),
         });
         setStatus(res.ok ? "sent" : "error");
       } catch {

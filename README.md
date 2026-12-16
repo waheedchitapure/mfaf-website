@@ -47,7 +47,18 @@ The 3D heart loads only on devices with a real GPU, after the visitor's first to
 
 ## Member app (apps/app)
 
-Installable web app (PWA) for accounts: donations with PDF receipts, expenses with bill photos, approvals, reports with Excel export, members and an activity log. Not a Play Store app.
+Installable web app (PWA) for the team. Not a Play Store app.
+
+- **Dashboard**: what needs attention (approvals, overdue tasks, urgent cases, follow-ups, new enquiries and volunteers), cases by status, my work, coming deadlines, monthly ration progress, pinned notices.
+- **Money**: donations with PDF receipts, expenses with bill photos (can be linked to a case), approvals, reports with Excel export.
+- **Cases**: help requests with type, priority, handler, follow-up date, money needed vs paid, tasks, files and an update log.
+- **Enquiries**: calls/WhatsApp/website leads; one tap turns one into a case or a volunteer.
+- **Volunteers**: website applications land here (once Supabase is connected), with status and call/WhatsApp buttons.
+- **Beneficiaries** and **Monthly ration** checklist per month.
+- **Tasks**, **Activities** (with photos, for 12A/80G), **Meetings** (minutes and resolutions), **Notices**, **Documents** (with expiry), **Calendar** (deadlines).
+- **Members** and **Activity log** for the admin.
+
+Modules are defined once in `apps/app/src/lib/modules.ts`; lists, forms and detail pages are built from it.
 
 ```
 npm run dev:app      # http://localhost:5190
@@ -58,11 +69,13 @@ Without Supabase keys it runs in **demo mode**: data stays in that browser only.
 
 To connect the real database:
 1. Create a free project at supabase.com (region: Mumbai).
-2. SQL Editor → run `supabase/migrations/0001_init.sql`, then add the first admin:
+2. SQL Editor → run `supabase/migrations/0001_init.sql` and then `0002_team.sql`, then add the first admin:
    `insert into public.members (email, full_name, role) values ('you@example.com', 'Your Name', 'admin');`
 3. Authentication → Email: turn on "Email OTP" (6-digit code).
 4. Copy `apps/app/.env.example` to `apps/app/.env.local` and fill in the Project URL and anon key.
 
 Roles: **admin** (everything), **approver** (approves entries), **member** (adds entries, sees reports).
 Members' entries wait for approval; receipt numbers (MFA/2026-27/0001) are given on approval.
-Members never see donors' PAN, phone or address.
+Members never see donors' PAN, phone or address. Only admin/approver can approve, reject or close a case, and add meetings, notices, documents and calendar dates. Only the admin deletes.
+
+To send website volunteer applications into the app, set `supabase` (URL and anon key) in `apps/web/app/site.ts`.

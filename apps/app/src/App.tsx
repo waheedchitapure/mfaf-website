@@ -16,6 +16,11 @@ const Reports = lazy(() => import("./pages/Reports"));
 const Members = lazy(() => import("./pages/Members"));
 const More = lazy(() => import("./pages/More"));
 const Activity = lazy(() => import("./pages/Activity"));
+const ModuleList = lazy(() => import("./pages/ModuleList"));
+const ModuleForm = lazy(() => import("./pages/ModuleForm"));
+const ModuleView = lazy(() => import("./pages/ModuleView"));
+const Ration = lazy(() => import("./pages/Ration"));
+const Money = lazy(() => import("./pages/Money"));
 
 export function App() {
   return (
@@ -41,6 +46,12 @@ export function App() {
                 <Route path="/members" element={<Members />} />
                 <Route path="/activity" element={<Activity />} />
                 <Route path="/more" element={<More />} />
+                <Route path="/money" element={<Money />} />
+                <Route path="/ration" element={<Ration />} />
+                <Route path="/m/:module" element={<ModuleList />} />
+                <Route path="/m/:module/new" element={<ModuleForm />} />
+                <Route path="/m/:module/:id" element={<ModuleView />} />
+                <Route path="/m/:module/:id/edit" element={<ModuleForm />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>

@@ -1,15 +1,16 @@
 import { Link } from "react-router";
-import { BarChart3, ChevronRight, Download, History, LogOut, RotateCcw, Users } from "lucide-react";
+import { Download, History, LogOut, PackageOpen, RotateCcw, Users } from "lucide-react";
 import { useApp } from "~/lib/app";
+import { MODULES } from "~/lib/modules";
 import { roleLabel } from "~/lib/rules";
 
 export default function More() {
   const { backend, session } = useApp();
   const m = session!.member;
-  const items = [
-    { to: "/reports", label: "Reports and Excel", icon: BarChart3, show: true },
-    { to: "/members", label: "Members", icon: Users, show: m.role === "admin" },
-    { to: "/activity", label: "Activity log", icon: History, show: m.role === "admin" },
+  const tiles = [
+    ...MODULES.map((d) => ({ to: `/m/${d.path}`, label: d.title, icon: d.icon })),
+    { to: "/ration", label: "Monthly ration", icon: PackageOpen },
+    ...(m.role === "admin" ? [{ to: "/members", label: "Members", icon: Users }, { to: "/activity", label: "Activity log", icon: History }] : []),
   ];
   return (
     <>
@@ -20,12 +21,12 @@ export default function More() {
           <p className="truncate text-[13.5px] text-muted">{m.email || "Demo user"} · {roleLabel[m.role]}</p>
         </div>
       </div>
-      <div className="card mt-4 divide-y divide-navy-800/5">
-        {items.filter((i) => i.show).map((i) => (
-          <Link key={i.to} to={i.to} className="flex items-center gap-3 p-4 hover:bg-navy-800/[.02]">
-            <i.icon className="h-5 w-5 text-gold-600" />
-            <span className="flex-1 font-medium text-navy-800">{i.label}</span>
-            <ChevronRight className="h-5 w-5 text-muted" />
+
+      <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
+        {tiles.map((t) => (
+          <Link key={t.to} to={t.to} className="card flex flex-col items-center gap-2 p-4 text-center transition hover:border-gold-400/50">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-navy-800 text-gold-300"><t.icon className="h-5 w-5" /></span>
+            <span className="text-[13px] font-medium leading-tight text-navy-800">{t.label}</span>
           </Link>
         ))}
       </div>
@@ -42,13 +43,7 @@ export default function More() {
       <div className="mt-4 space-y-2">
         <button type="button" className="btn-ghost w-full text-red-700" onClick={() => backend.signOut()}><LogOut className="h-5 w-5" /> Log out</button>
         {backend.mode === "demo" && (
-          <button
-            type="button"
-            className="w-full py-2 text-[13.5px] text-muted underline"
-            onClick={async () => {
-              if (confirm("Delete all demo data in this browser?")) (await import("~/lib/demo")).resetDemo();
-            }}
-          >
+          <button type="button" className="w-full py-2 text-[13.5px] text-muted underline" onClick={async () => { if (confirm("Delete all demo data in this browser?")) (await import("~/lib/demo")).resetDemo(); }}>
             <RotateCcw className="me-1 inline h-4 w-4" /> Reset demo data
           </button>
         )}

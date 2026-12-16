@@ -11,8 +11,9 @@ export const site = {
   // Add when ready; the site shows "coming soon" until then.
   phone: null as string | null, // e.g. "+91 98765 43210"
   instagram: null as string | null,
-  // Optional: a URL that accepts volunteer applications as JSON (the member app will provide one).
-  formEndpoint: null as string | null,
+  // Member app database (same Supabase project as the app). When set, the volunteer form
+  // saves straight into the app's Volunteers list. Use the public "anon" key only.
+  supabase: null as null | { url: string; anonKey: string },
   whatsappChannel: "https://whatsapp.com/channel/0029VbEmOVc3QxS9a4r3Ov0Q",
   facebook: "https://www.facebook.com/share/1A5Rud8Bpb/",
   mcaVerify: "https://www.mca.gov.in/content/mca/global/en/mca/master-data/MDS.html",
