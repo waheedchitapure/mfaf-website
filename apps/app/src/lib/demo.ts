@@ -3,6 +3,7 @@ import type {
   AuditEntry, Backend, Donation, DonationInput, Expense, ExpenseInput, Member, MemberInput, Row, Session, TableName,
 } from "./types";
 import { TABLES } from "./types";
+import { sampleData } from "./sample";
 import { canDelete, canWrite, MANAGER_CASE_STATUS } from "./policy";
 import { fyOf, validateDonation } from "./rules";
 
@@ -50,8 +51,32 @@ const demoMembers: Member[] = [
   { id: "m-member", email: "member@demo.local", full_name: "Member (demo)", phone: null, role: "member", active: true, user_id: "u-member" },
 ];
 
-async function ensureSeed() {
-  if ((await db.members.count()) === 0) await db.members.bulkAdd(demoMembers);
+let seeding: Promise<void> | null = null;
+function ensureSeed() {
+  seeding ??= seed().catch((e) => {
+    seeding = null;
+    throw e;
+  });
+  return seeding;
+}
+
+async function seed() {
+  if ((await db.members.count()) === 0) await db.members.bulkPut(demoMembers);
+  if (await db.meta.get("sample-v1")) return;
+  const used: Record<string, number> = {};
+  const data = sampleData((date) => {
+    const fy = fyOf(date);
+    used[fy] = (used[fy] ?? 0) + 1;
+    return `MFA/${fy}/${String(used[fy]).padStart(4, "0")}`;
+  });
+  for (const [name, rows] of Object.entries(data)) await db.table(name).bulkPut(rows as never[]);
+  // New receipts continue after the sample ones.
+  for (const [fy, last] of Object.entries(used)) {
+    const key = `receipt-${fy}`;
+    const current = ((await db.meta.get(key))?.value as number) ?? 0;
+    await db.meta.put({ key, value: Math.max(current, last) });
+  }
+  await db.meta.put({ key: "sample-v1", value: true });
 }
 
 async function current(): Promise<Session> {

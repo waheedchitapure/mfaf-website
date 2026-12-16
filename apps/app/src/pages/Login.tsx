@@ -55,7 +55,7 @@ export default function Login() {
           {backend.mode === "demo" ? (
             <>
               <p className="text-[15px] font-semibold text-navy-800">Demo mode</p>
-              <p className="mt-1 text-[14px] text-muted">The real database is not connected yet. Pick a role to try the app. Data stays in this browser.</p>
+              <p className="mt-1 text-[14px] text-muted">Pick a role to try the app. All data here is a made-up sample. Please do not enter real details: they stay only on this device.</p>
               <div className="mt-5 grid gap-2.5">
                 {demoUsers.map((m) => (
                   <button key={m.id} type="button" disabled={busy} onClick={() => run(() => backend.demoSignIn!(m.id))} className="btn-ghost justify-between">

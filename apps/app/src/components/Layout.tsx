@@ -55,7 +55,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <p className="font-semibold text-gold-100">{session!.member.full_name}</p>
           <p className="text-gold-100/60">{roleLabel[session!.member.role]}</p>
         </div>
-        {backend.mode === "demo" && <p className="mt-3 text-[12px] text-gold-300/70">Demo mode · data stays in this browser</p>}
+        {backend.mode === "demo" && <p className="mt-3 text-[12px] text-gold-300/70">Demo · sample data, not real</p>}
       </aside>
 
       <div className="min-w-0 flex-1 pb-24 lg:pb-10">
@@ -65,7 +65,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <span className="rounded-full bg-white/10 px-2.5 py-1 text-[12px]">{roleLabel[session!.member.role]}</span>
         </header>
         {backend.mode === "demo" && (
-          <p className="bg-gold-100 px-4 py-1.5 text-center text-[12.5px] text-gold-700 lg:hidden">Demo mode · data stays on this phone</p>
+          <p className="bg-gold-100 px-4 py-1.5 text-center text-[12.5px] text-gold-700 lg:hidden">Demo · sample data, not real</p>
         )}
         <main className="mx-auto max-w-4xl px-4 py-5 lg:px-8 lg:py-8">{children}</main>
       </div>
