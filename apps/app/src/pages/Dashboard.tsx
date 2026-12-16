@@ -102,6 +102,8 @@ export default function Dashboard() {
         </Link>
       ))}
 
+      <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr] lg:items-start">
+      <div className="min-w-0 space-y-5">
       <div className="grid grid-cols-5 gap-2">
         {[
           { to: "/m/cases/new", icon: Briefcase, label: "Case" },
@@ -158,7 +160,9 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      </div>
+      <div className="min-w-0 space-y-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1">
         <section className="card p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-navy-800">My work</h2>
@@ -210,6 +214,8 @@ export default function Dashboard() {
         </span>
         <ChevronRight className="h-5 w-5 text-muted" />
       </Link>
+      </div>
+      </div>
     </div>
   );
 }

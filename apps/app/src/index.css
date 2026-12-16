@@ -40,3 +40,9 @@
 @utility card {
   @apply rounded-2xl border border-navy-800/10 bg-white;
 }
+
+/* Scrolls when needed, without the heavy Windows scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}

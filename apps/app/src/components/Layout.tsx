@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
-import { NavLink } from "react-router";
-import { Briefcase, ClipboardList, Home, Menu, Wallet } from "lucide-react";
-import { MODULES } from "~/lib/modules";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, NavLink, useNavigate } from "react-router";
+import { Briefcase, ChevronsUpDown, ClipboardList, Home, LogOut, Menu, PackageOpen, Repeat, UserRound, Wallet } from "lucide-react";
+import { moduleByTable } from "~/lib/modules";
 import { useApp, useData } from "~/lib/app";
 import { roleLabel } from "~/lib/rules";
 
@@ -23,51 +23,57 @@ export function Layout({ children }: { children: ReactNode }) {
     { to: "/m/tasks", label: "Tasks", icon: ClipboardList },
     { to: "/more", label: "More", icon: Menu },
   ];
-  const sideNav = [
-    nav[0],
-    nav[2],
-    ...MODULES.map((m) => ({ to: `/m/${m.path}`, label: m.title, icon: m.icon })),
-    { to: "/more", label: "More", icon: Menu },
+  const mod = (t: string) => {
+    const m = moduleByTable(t)!;
+    return { to: `/m/${m.path}`, label: m.title, icon: m.icon };
+  };
+  const groups: { title: string; items: { to: string; label: string; icon: typeof Home; badge?: number; end?: boolean }[] }[] = [
+    { title: "", items: [{ to: "/", label: "Home", icon: Home, end: true }, { to: "/money", label: "Money", icon: Wallet, badge: pending }] },
+    { title: "Help work", items: ["cases", "enquiries", "beneficiaries"].map(mod).concat({ to: "/ration", label: "Monthly ration", icon: PackageOpen }) },
+    { title: "Team", items: ["tasks", "volunteers", "activities", "meetings"].map(mod) },
+    { title: "Office", items: ["notices", "documents", "events"].map(mod) },
   ];
 
   return (
     <div className="min-h-svh lg:flex">
       {/* desktop sidebar */}
-      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col bg-navy-900 p-5 text-gold-100 lg:flex">
+      <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col bg-navy-900 px-3 py-4 text-gold-100 lg:flex">
         <Brand />
-        <nav className="mt-6 flex flex-col gap-0.5 overflow-y-auto">
-          {sideNav.map((n) => (
-            <NavLink
-              key={n.to}
-              to={n.to}
-              end={"end" in n}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition ${isActive ? "bg-gold-400/15 text-gold-200" : "text-gold-100/70 hover:bg-white/5"}`
-              }
-            >
-              <n.icon className="h-5 w-5" />
-              {n.label}
-              {"badge" in n && Number(n.badge) > 0 && <span className="ms-auto rounded-full bg-gold-400 px-2 text-[12px] font-bold text-navy-900">{String(n.badge)}</span>}
-            </NavLink>
+        <nav className="no-scrollbar mt-4 min-h-0 flex-1 overflow-y-auto">
+          {groups.map((g) => (
+            <div key={g.title} className="mb-2">
+              {g.title && <p className="px-3 pt-1 pb-1 text-[10.5px] font-bold tracking-[0.18em] text-gold-100/40 uppercase">{g.title}</p>}
+              {g.items.map((n) => (
+                <NavLink
+                  key={n.to}
+                  to={n.to}
+                  end={n.end}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 rounded-lg px-3 py-[min(.5rem,0.75vh)] text-[14px] transition ${isActive ? "bg-gold-400/15 text-gold-200" : "text-gold-100/70 hover:bg-white/5"}`
+                  }
+                >
+                  <n.icon className="h-[18px] w-[18px]" />
+                  {n.label}
+                  {!!n.badge && <span className="ms-auto rounded-full bg-gold-400 px-2 text-[11px] font-bold text-navy-900">{n.badge}</span>}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
-        <div className="mt-auto rounded-xl bg-white/5 p-3 text-[13px]">
-          <p className="font-semibold text-gold-100">{session!.member.full_name}</p>
-          <p className="text-gold-100/60">{roleLabel[session!.member.role]}</p>
-        </div>
-        {backend.mode === "demo" && <p className="mt-3 text-[12px] text-gold-300/70">Demo · sample data, not real</p>}
+        <AccountMenu variant="side" />
+        {backend.mode === "demo" && <p className="mt-2 text-center text-[11.5px] text-gold-300/70">Demo · sample data, not real</p>}
       </aside>
 
       <div className="min-w-0 flex-1 pb-24 lg:pb-10">
         {/* mobile top bar */}
         <header className="sticky top-0 z-30 flex items-center justify-between bg-navy-900 px-4 pt-[max(.75rem,env(safe-area-inset-top))] pb-3 text-gold-100 lg:hidden">
           <Brand />
-          <span className="rounded-full bg-white/10 px-2.5 py-1 text-[12px]">{roleLabel[session!.member.role]}</span>
+          <AccountMenu variant="top" />
         </header>
         {backend.mode === "demo" && (
           <p className="bg-gold-100 px-4 py-1.5 text-center text-[12.5px] text-gold-700 lg:hidden">Demo · sample data, not real</p>
         )}
-        <main className="mx-auto max-w-4xl px-4 py-5 lg:px-8 lg:py-8">{children}</main>
+        <main className="mx-auto max-w-4xl px-4 py-5 lg:max-w-6xl lg:px-8 lg:py-7">{children}</main>
       </div>
 
       {/* mobile bottom nav */}
@@ -93,6 +99,73 @@ export function Layout({ children }: { children: ReactNode }) {
           </NavLink>
         ))}
       </nav>
+    </div>
+  );
+}
+
+/** Who is logged in, with switch / log out. Opens from the sidebar card or the top-bar chip. */
+function AccountMenu({ variant }: { variant: "side" | "top" }) {
+  const { session, backend } = useApp();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const nav = useNavigate();
+  const m = session!.member;
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  const logout = async () => {
+    setOpen(false);
+    nav("/", { replace: true });
+    await backend.signOut();
+  };
+  const item = "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-start text-[14px] hover:bg-navy-800/5";
+
+  return (
+    <div ref={ref} className="relative">
+      {variant === "side" ? (
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="mt-2 flex w-full items-center gap-2.5 rounded-xl bg-white/5 p-2.5 text-start hover:bg-white/10">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-400 font-bold text-navy-900">{m.full_name.slice(0, 1)}</span>
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate text-[13px] font-semibold">{m.full_name}</span>
+            <span className="block text-[11.5px] text-gold-100/60">{roleLabel[m.role]}</span>
+          </span>
+          <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-60" />
+        </button>
+      ) : (
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label="Account" className="flex items-center gap-2 rounded-full bg-white/10 py-1 ps-1 pe-3 text-[12px]">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-gold-400 font-bold text-navy-900">{m.full_name.slice(0, 1)}</span>
+          {roleLabel[m.role]}
+        </button>
+      )}
+      {open && (
+        <div role="menu" className={`absolute z-50 w-56 rounded-xl border border-navy-800/10 bg-white p-1.5 text-navy-800 shadow-2xl ${variant === "side" ? "bottom-full left-0 mb-2" : "top-full right-0 mt-2"}`}>
+          <p className="border-b border-navy-800/10 px-3 py-2">
+            <span className="block truncate text-[13.5px] font-semibold">{m.full_name}</span>
+            <span className="block truncate text-[12px] text-muted">{m.email}</span>
+          </p>
+          <Link to="/more" role="menuitem" className={item} onClick={() => setOpen(false)}>
+            <UserRound className="h-4 w-4 text-gold-600" /> Profile and settings
+          </Link>
+          {backend.mode === "demo" && (
+            <button type="button" role="menuitem" className={item} onClick={logout}>
+              <Repeat className="h-4 w-4 text-gold-600" /> Switch role
+            </button>
+          )}
+          <button type="button" role="menuitem" className={`${item} text-red-700`} onClick={logout}>
+            <LogOut className="h-4 w-4" /> Log out
+          </button>
+        </div>
+      )}
     </div>
   );
 }
