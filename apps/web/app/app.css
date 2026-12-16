@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/noto-sans-devanagari";
+@import "@fontsource-variable/noto-nastaliq-urdu";
+
+@theme {
+  --color-navy-950: #06131f;
+  --color-navy-900: #0a1c2e;
+  --color-navy-800: #0f2a44;
+  --color-navy-700: #163a5b;
+  --color-navy-600: #215178;
+  --color-teal-deep: #123b52;
+
+  --color-gold-50: #fbf6e8;
+  --color-gold-100: #f6e9c6;
+  --color-gold-200: #efd89a;
+  --color-gold-300: #e6c477;
+  --color-gold-400: #d9b061;
+  --color-gold-500: #c9a14a;
+  --color-gold-600: #a9822f;
+  --color-gold-700: #7d5f1f;
+
+  --color-ivory: #faf6ee;
+  --color-sand: #f1e9d8;
+  --color-ink: #13202d;
+  --color-muted: #5b6876;
+
+  --color-human: #f07a9a;
+  --color-edu: #5aa9ff;
+  --color-heal: #3fcf9f;
+  --color-relief: #c07ae6;
+
+  --font-display: "Fraunces Variable", "Noto Sans Devanagari Variable", "Noto Nastaliq Urdu Variable", Georgia, serif;
+  --font-sans: "Manrope Variable", "Noto Sans Devanagari Variable", "Noto Nastaliq Urdu Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--color-navy-900);
+  }
+  body {
+    @apply bg-ivory font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-gold-300);
+    color: var(--color-navy-900);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-400);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  /* Urdu (Nastaliq) needs more vertical room and no letter-spacing tricks. */
+  [dir="rtl"] body {
+    line-height: 2;
+  }
+  [dir="rtl"] .tracking-widest,
+  [dir="rtl"] .tracking-wider,
+  [dir="rtl"] .uppercase {
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+  }
+}
+
+/* Script-specific typography. Outside layers so it beats utility line-heights. */
+[dir="rtl"] .font-display {
+  line-height: 1.75 !important;
+  font-style: normal !important;
+  letter-spacing: 0 !important;
+}
+[dir="rtl"] h1.font-display {
+  line-height: 1.6 !important;
+}
+[lang="hi"] .font-display {
+  line-height: 1.3 !important;
+}
+/* Devanagari and Nastaliq have no true italics; avoid fake slanting. */
+[lang="hi"] .italic,
+[dir="rtl"] .italic {
+  font-style: normal !important;
+}
+
+/* Language names use the phone's own fonts so English pages don't download Hindi/Urdu webfonts. */
+.font-system {
+  font-family: system-ui, -apple-system, "Segoe UI", "Nirmala UI", Roboto, "Noto Sans", sans-serif !important;
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Scroll reveal: content is visible by default (no JS, crawlers, reduced motion).
+   The "anim" class is added before paint only when motion is allowed. */
+html.anim [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+
+@utility text-gold-gradient {
+  background: linear-gradient(120deg, #f6e3a8 0%, #d9b061 40%, #f2d48c 60%, #a57a2e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -12px, 0) rotate(1.5deg); }
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes scroll-dot {
+  0% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(14px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

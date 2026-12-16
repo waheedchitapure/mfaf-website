@@ -1,0 +1,10 @@
+{
+  "name": "mfaf",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "npm run dev -w @mfaf/web",
+    "build": "npm run build -w @mfaf/web",
+    "typecheck": "npm run typecheck -w @mfaf/web"
+  }
+}
