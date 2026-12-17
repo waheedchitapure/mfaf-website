@@ -1,65 +1,12 @@
-import { Suspense, lazy, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, Heart, Rotate3d, ShieldCheck } from "lucide-react";
 import { localePath, useLang } from "~/i18n";
 import { site } from "~/site";
-import { LogoMark } from "../Logo";
+import { SpinLogo } from "./SpinLogo";
 import { scrollToId } from "../MotionLayer";
-
-const HeroScene = lazy(() => import("./HeroScene"));
-
-/**
- * 3D only on devices that can handle it; everyone else keeps the static mark.
- * It starts on the visitor's first interaction (or after the page settles),
- * so it never competes with the first paint.
- */
-function useCan3D() {
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
-    const weak = (nav.deviceMemory !== undefined && nav.deviceMemory < 3) || (nav.hardwareConcurrency || 4) < 4;
-    const slowNet = nav.connection?.saveData || /(^|-)2g$/.test(nav.connection?.effectiveType || "");
-    if (reduce || weak || slowNet) return;
-
-    let done = false;
-    const start = () => {
-      if (done) return;
-      done = true;
-      cleanup();
-      // The GPU probe itself costs time, so it runs only now, not during page load.
-      if (hasRealGpu()) setOk(true);
-    };
-    const events = ["pointermove", "pointerdown", "touchstart", "scroll", "keydown"] as const;
-    events.forEach((e) => window.addEventListener(e, start, { once: true, passive: true }));
-    const timer = window.setTimeout(start, 3000);
-    const cleanup = () => {
-      clearTimeout(timer);
-      events.forEach((e) => window.removeEventListener(e, start));
-    };
-    return cleanup;
-  }, []);
-  return ok;
-}
-
-/** Skip 3D when WebGL is missing or runs in software (very slow). */
-function hasRealGpu() {
-  try {
-    const gl = document.createElement("canvas").getContext("webgl2");
-    if (!gl) return false;
-    const ext = gl.getExtension("WEBGL_debug_renderer_info");
-    const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "";
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return !/swiftshader|llvmpipe|software|basic render/i.test(name);
-  } catch {
-    return false;
-  }
-}
 
 export function Hero() {
   const { lang, t } = useLang();
-  const can3D = useCan3D();
-  const [ready, setReady] = useState(false);
 
   return (
     <section className="grain relative isolate flex min-h-svh items-center overflow-hidden bg-navy-900 pt-24 text-gold-50 lg:pt-28">
@@ -79,24 +26,13 @@ export function Hero() {
 
       <div className="mx-auto grid w-full max-w-7xl items-center gap-6 px-5 pb-16 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:px-8 lg:pb-0">
         {/* visual */}
-        <div className="relative order-1 mx-auto aspect-square w-[64vw] max-w-[560px] lg:order-2 lg:w-full">
-          <div className="absolute inset-[14%] rounded-full bg-gold-400/20 blur-3xl [animation:glow-pulse_6s_ease-in-out_infinite]" />
-          <div className="absolute inset-[10%]">
-            <LogoMark hideHeart={ready} className={`h-full w-full drop-shadow-[0_30px_60px_rgba(0,0,0,.45)] ${ready ? "" : "[animation:float-soft_7s_ease-in-out_infinite]"}`} />
-          </div>
-          {can3D && (
-            <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
-              <Suspense fallback={null}>
-                <HeroScene onReady={() => setReady(true)} />
-              </Suspense>
-            </div>
-          )}
-          {ready && (
-            <p className="pointer-events-none absolute inset-x-0 bottom-[2%] flex items-center justify-center gap-2 text-[12.5px] text-gold-200/70">
-              <Rotate3d className="h-4 w-4" />
-              {t.hero.spin}
-            </p>
-          )}
+        <div className="relative order-1 mx-auto w-[60vw] max-w-[440px] lg:order-2 lg:w-full">
+          <div className="pointer-events-none absolute inset-[8%] rounded-full bg-gold-400/25 blur-3xl [animation:glow-pulse_6s_ease-in-out_infinite]" />
+          <SpinLogo />
+          <p className="pointer-events-none mt-4 flex items-center justify-center gap-2 text-[12.5px] text-gold-200/70">
+            <Rotate3d className="h-4 w-4" />
+            {t.hero.spin}
+          </p>
         </div>
 
         {/* copy */}

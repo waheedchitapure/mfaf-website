@@ -1,34 +1,46 @@
-// Renders the vector logo to PNG app icons and the social share image.
+// Cuts app icons and the share image out of the official logo (packages/brand/logo.jpg).
+// The artwork is only cropped and resized, never redrawn or recoloured.
 import { readFileSync, writeFileSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-js";
 
 const root = new URL("../", import.meta.url);
-const mark = readFileSync(new URL("packages/brand/logo-mark.svg", root), "utf8");
-const inner = mark.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
-const out = (p, buf) => writeFileSync(new URL(`apps/web/public/${p}`, root), buf);
-const fonts = { loadSystemFonts: false, fontFiles: ["C:/Windows/Fonts/georgia.ttf", "C:/Windows/Fonts/georgiab.ttf", "C:/Windows/Fonts/segoeui.ttf"], defaultFontFamily: "Georgia" };
+const data = `data:image/jpeg;base64,${readFileSync(new URL("packages/brand/logo.jpg", root)).toString("base64")}`;
+const W = 899, H = 1278;
+const CROP = "35 0 820 820"; // the emblem, without the lettering
+const BG = "#17385a";
 
-// App icons: logo on navy, padded for maskable safe area.
-const icon = (size) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
-  <defs><radialGradient id="bg" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#16395b"/><stop offset="1" stop-color="#0a1c2e"/></radialGradient></defs>
-  <rect width="512" height="512" fill="url(#bg)"/>
-  <g transform="translate(56 50) scale(.78)">${inner}</g></svg>`;
-for (const s of [192, 512]) out(`icon-${s}.png`, new Resvg(icon(s), { fitTo: { mode: "width", value: s } }).render().asPng());
-out("apple-touch-icon.png", new Resvg(icon(180), { fitTo: { mode: "width", value: 180 } }).render().asPng());
-
-// Social share card 1200x630.
-const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+const png = (svg, size) => new Resvg(svg, { fitTo: { mode: "width", value: size } }).render().asPng();
+const image = `<image href="${data}" width="${W}" height="${H}"/>`;
+const emblem = (size) => png(`<svg xmlns="http://www.w3.org/2000/svg" width="820" height="820" viewBox="${CROP}">${image}</svg>`, size);
+// Android may cut icons to a circle, so this one keeps a wide margin with softened edges.
+const maskable = (size) => png(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
   <defs>
-    <radialGradient id="bg" cx=".75" cy=".35" r=".9"><stop offset="0" stop-color="#174463"/><stop offset=".6" stop-color="#0d2640"/><stop offset="1" stop-color="#081726"/></radialGradient>
-    <linearGradient id="gt" x1="0" x2="1"><stop offset="0" stop-color="#F6E3A8"/><stop offset=".5" stop-color="#D9B061"/><stop offset="1" stop-color="#B68A3A"/></linearGradient>
+    <radialGradient id="f" cx=".5" cy=".5" r=".5"><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <mask id="m"><rect x="70" y="70" width="860" height="860" fill="url(#f)"/></mask>
   </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <g transform="translate(730 95) scale(.86)">${inner}</g>
-  <text x="80" y="170" fill="#E6C477" font-family="Segoe UI" font-size="22" letter-spacing="6">REGISTERED NON-PROFIT · PUNE, INDIA</text>
-  <text x="80" y="265" fill="#FBF6E8" font-family="Georgia" font-weight="bold" font-size="66">Mercy For All</text>
-  <text x="80" y="345" fill="url(#gt)" font-family="Georgia" font-weight="bold" font-size="66">Foundation</text>
-  <text x="80" y="420" fill="#FBF6E8" fill-opacity=".75" font-family="Georgia" font-style="italic" font-size="32">Compassion Today… A Better Tomorrow.</text>
-  <text x="80" y="540" fill="#FBF6E8" fill-opacity=".45" font-family="Segoe UI" font-size="20" letter-spacing="2">mercyforallfoundation.org  ·  CIN U88900PN2026NPL263607</text>
-</svg>`;
-out("og.png", new Resvg(og, { font: fonts }).render().asPng());
-console.log("icons + og.png written");
+  <rect width="1000" height="1000" fill="${BG}"/>
+  <g mask="url(#m)"><svg x="90" y="90" width="820" height="820" viewBox="${CROP}">${image}</svg></g></svg>`, size);
+const ico = (buf, size) => {
+  const head = Buffer.alloc(22);
+  head.writeUInt16LE(1, 2); head.writeUInt16LE(1, 4); head.writeUInt8(size, 6); head.writeUInt8(size, 7);
+  head.writeUInt16LE(1, 10); head.writeUInt16LE(32, 12); head.writeUInt32LE(buf.length, 14); head.writeUInt32LE(22, 18);
+  return Buffer.concat([head, buf]);
+};
+
+for (const app of ["web", "app"]) {
+  const out = (p, buf) => writeFileSync(new URL(`apps/${app}/public/${p}`, root), buf);
+  out("logo-mark.png", emblem(256));
+  out("favicon.png", emblem(64));
+  out("apple-touch-icon.png", emblem(180));
+  out("icon-192.png", emblem(192));
+  out("icon-512.png", emblem(512));
+  out("icon-maskable-512.png", maskable(512));
+  if (app === "web") {
+    out("favicon.ico", ico(emblem(48), 48));
+    // Social share card 1200x630: the full logo, centred.
+    out("og.png", png(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+      <rect width="1200" height="630" fill="#143450"/>
+      <svg x="337" y="0" width="526" height="630" viewBox="0 0 ${W} 1076">${image}</svg></svg>`, 1200));
+  }
+}
+console.log("logo icons written");

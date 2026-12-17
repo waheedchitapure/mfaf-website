@@ -12,7 +12,7 @@ const base = import.meta.env.BASE_URL;
 const isPreview = import.meta.env.VITE_PREVIEW === "1";
 
 export const links: Route.LinksFunction = () => [
-  { rel: "icon", href: `${base}favicon.svg`, type: "image/svg+xml" },
+  { rel: "icon", href: `${base}favicon.png`, type: "image/png" },
   { rel: "apple-touch-icon", href: `${base}apple-touch-icon.png` },
   { rel: "manifest", href: `${base}site.webmanifest` },
 ];

@@ -2,6 +2,7 @@ import type { MetaDescriptor } from "react-router";
 import { dictFor, langFromPath, langs, localePath, type Lang } from "./i18n";
 import { site } from "./site";
 import frauncesUrl from "@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url";
+import montserratUrl from "@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url";
 import manropeUrl from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
 import devanagariUrl from "@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2?url";
 import nastaliqUrl from "@fontsource-variable/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-wght-normal.woff2?url";
@@ -36,7 +37,7 @@ export function seo(pathname: string, page: "/" | "/donate" | "/volunteer", titl
     { property: "og:image:height", content: "630" },
     { property: "og:locale", content: ogLocale[lang] },
     { name: "twitter:card", content: "summary_large_image" },
-    ...fontPreloads[lang].map((href) => ({ tagName: "link", rel: "preload", as: "font", type: "font/woff2", href, crossOrigin: "anonymous" })),
+    ...[...fontPreloads[lang], montserratUrl].map((href) => ({ tagName: "link", rel: "preload", as: "font", type: "font/woff2", href, crossOrigin: "anonymous" })),
   ];
 }
 

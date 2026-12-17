@@ -1,7 +1,7 @@
 /** Public details printed on receipts. Same facts as the website. */
 export const org = {
   name: "Mercy For All Foundation",
-  tagline: "Compassion Today... A Better Tomorrow",
+  tagline: "Compassion Today... A Better Tomorrow...",
   cin: "U88900PN2026NPL263607",
   pan: "AAVCM8927G",
   city: "Pune, Maharashtra",

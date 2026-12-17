@@ -20,7 +20,7 @@ const en = {
     home: "Home",
   },
   hero: {
-    spin: "Drag the heart to spin it",
+    spin: "Drag the logo to spin it",
     eyebrow: "Registered non-profit · Pune, India",
     title1: "Compassion today.",
     title2: "A better tomorrow.",
@@ -110,7 +110,7 @@ const en = {
     button: "Donate now",
   },
   footer: {
-    tagline: "Compassion Today… A Better Tomorrow.",
+    tagline: "Compassion Today... A Better Tomorrow...",
     explore: "Explore",
     connect: "Connect",
     legal: "Legal",

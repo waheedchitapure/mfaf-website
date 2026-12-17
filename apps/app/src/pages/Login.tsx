@@ -47,9 +47,8 @@ export default function Login() {
     <div className="grid min-h-svh place-items-center bg-navy-900 px-5 py-10">
       <div className="w-full max-w-sm">
         <div className="text-center text-gold-100">
-          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="mx-auto h-24 w-24" />
-          <h1 className="mt-4 text-2xl font-bold text-gold-200">Mercy For All Foundation</h1>
-          <p className="mt-1 text-gold-100/60">Members area</p>
+          <img src={`${import.meta.env.BASE_URL}logo.jpg`} alt="Mercy For All Foundation" width={899} height={1076} className="mx-auto aspect-[899/1076] w-52 rounded-3xl object-cover object-top shadow-2xl" />
+          <p className="mt-3 text-gold-100/60">Members area</p>
         </div>
 
         <div className="mt-8 rounded-3xl bg-white p-6 shadow-2xl">

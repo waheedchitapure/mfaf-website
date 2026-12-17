@@ -9,7 +9,7 @@ apps/web        Public website: React + React Router 7 (prerendered) + Vite + Ta
                 3D hero (three.js), scroll animation (GSAP ScrollTrigger + Lenis)
                 Languages: English (/), Hindi (/hi/), Urdu (/ur/, right-to-left)
 apps/app        Member/admin app (next phase, Supabase)
-packages/brand  Logo source (logo-mark.svg)
+packages/brand  Official logo (logo.jpg); scripts/make-icons.mjs cuts icons from it
 scripts         make-icons.mjs: renders app icons and og.png from the logo
 supabase        Database migrations and rules (next phase)
 ```

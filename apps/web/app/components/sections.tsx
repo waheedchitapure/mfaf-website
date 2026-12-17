@@ -192,7 +192,7 @@ export function Trust() {
                 <textPath href="#seal">MERCY FOR ALL FOUNDATION • SECTION 8 NON-PROFIT • </textPath>
               </text>
             </svg>
-            <LogoMark className="absolute inset-[22%]" />
+            <LogoMark className="absolute start-[22%] top-[22%] h-[56%] w-[56%]" />
           </div>
         </div>
         <div data-reveal className="rounded-[28px] border border-white/10 bg-white/[0.04] p-2 backdrop-blur">

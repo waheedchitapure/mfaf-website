@@ -18,7 +18,7 @@ export function Footer() {
               <LogoMark className="h-14 w-14" />
               <Wordmark />
             </Link>
-            <p className="mt-6 max-w-xs font-display text-lg italic text-gold-200/80">{t.footer.tagline}</p>
+            <p className="mt-6 max-w-xs font-brand text-[15px] text-gold-100">{t.footer.tagline}</p>
             <div className="mt-6 flex gap-3">
               <a href={site.whatsappChannel} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-11 w-11 place-items-center rounded-full border border-white/10 text-gold-200 transition hover:border-gold-300/50 hover:bg-white/5">
                 <WhatsAppIcon />

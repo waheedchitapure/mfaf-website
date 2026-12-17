@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/montserrat";
 @import "@fontsource-variable/manrope";
 @import "@fontsource-variable/noto-sans-devanagari";
 @import "@fontsource-variable/noto-nastaliq-urdu";
@@ -33,6 +34,9 @@
 
   --font-display: "Fraunces Variable", "Noto Sans Devanagari Variable", "Noto Nastaliq Urdu Variable", Georgia, serif;
   --font-sans: "Manrope Variable", "Noto Sans Devanagari Variable", "Noto Nastaliq Urdu Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --font-brand: "Montserrat Variable", "Noto Sans Devanagari Variable", "Noto Nastaliq Urdu Variable", ui-sans-serif, sans-serif;
+  --color-brand-gold: #cea15f;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }

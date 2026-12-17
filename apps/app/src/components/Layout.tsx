@@ -182,9 +182,9 @@ function AccountMenu({ variant }: { variant: "side" | "top" }) {
 function Brand() {
   return (
     <span className="flex items-center gap-2.5">
-      <img src={`${base}favicon.svg`} alt="" className="h-9 w-9" />
+      <img src={`${base}logo-mark.png`} alt="" className="h-9 w-9 rounded-[22%]" />
       <span className="leading-none">
-        <span className="block text-[14px] font-bold tracking-wider text-gold-200">MFAF</span>
+        <span className="block font-brand text-[14px] font-bold tracking-wider text-brand-gold">MFAF</span>
         <span className="block text-[11px] text-gold-100/60">Members</span>
       </span>
     </span>

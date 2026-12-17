@@ -9,13 +9,12 @@ export default defineConfig({
   plugins: [tailwindcss(), reactRouter(), tsconfigPaths()],
   // Pre-bundle up front so the dev server doesn't re-optimize mid-load (which splits React in two).
   optimizeDeps: {
-    include: ["react", "react-dom", "react-dom/client", "react-router", "lucide-react", "gsap", "gsap/ScrollTrigger", "lenis", "three", "three/examples/jsm/environments/RoomEnvironment.js"],
+    include: ["react", "react-dom", "react-dom/client", "react-router", "lucide-react", "gsap", "gsap/ScrollTrigger", "lenis"],
   },
   build: {
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (/node_modules[\\/]three/.test(id)) return "three";
           if (/node_modules[\\/](gsap|lenis)/.test(id)) return "motion-scroll";
         },
       },
