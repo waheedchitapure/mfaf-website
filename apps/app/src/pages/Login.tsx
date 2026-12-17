@@ -47,7 +47,11 @@ export default function Login() {
     <div className="grid min-h-svh place-items-center bg-navy-900 px-5 py-10">
       <div className="w-full max-w-sm">
         <div className="text-center text-gold-100">
-          <img src={`${import.meta.env.BASE_URL}logo.jpg`} alt="Mercy For All Foundation" width={899} height={1076} className="mx-auto aspect-[899/1076] w-52 rounded-3xl object-cover object-top shadow-2xl" />
+          <img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="" className="mx-auto h-36 w-36" />
+          <h1 className="mt-2 font-brand font-bold leading-tight text-brand-gold">
+            <span className="block text-2xl tracking-wide">MERCY FOR ALL</span>
+            <span className="block text-lg tracking-[0.14em]">FOUNDATION</span>
+          </h1>
           <p className="mt-3 text-gold-100/60">Members area</p>
         </div>
 

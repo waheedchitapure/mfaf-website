@@ -1,6 +1,6 @@
 /** The official emblem, cropped from the logo file the trust supplied. Never redraw it. */
 export function LogoMark({ className = "", title = "Mercy For All Foundation" }: { className?: string; title?: string }) {
-  return <img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt={title} width={256} height={256} className={`rounded-[22%] ${className}`} />;
+  return <img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt={title} width={256} height={256} className={className} />;
 }
 
 /** Name in the trust's standard font and gold. */

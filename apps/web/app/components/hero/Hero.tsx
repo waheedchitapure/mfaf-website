@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { ArrowRight, Heart, Rotate3d, ShieldCheck } from "lucide-react";
 import { localePath, useLang } from "~/i18n";
 import { site } from "~/site";
-import { SpinLogo } from "./SpinLogo";
+import { HeartLogo } from "./HeartLogo";
 import { scrollToId } from "../MotionLayer";
 
 export function Hero() {
@@ -26,9 +26,13 @@ export function Hero() {
 
       <div className="mx-auto grid w-full max-w-7xl items-center gap-6 px-5 pb-16 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:px-8 lg:pb-0">
         {/* visual */}
-        <div className="relative order-1 mx-auto w-[60vw] max-w-[440px] lg:order-2 lg:w-full">
+        <div className="relative order-1 mx-auto w-[60vw] max-w-[min(520px,66svh)] lg:order-2 lg:w-full">
           <div className="pointer-events-none absolute inset-[8%] rounded-full bg-gold-400/25 blur-3xl [animation:glow-pulse_6s_ease-in-out_infinite]" />
-          <SpinLogo />
+          <HeartLogo />
+          <div className="relative mt-3 flex flex-col items-center font-brand text-brand-gold" dir="ltr">
+            <span className="text-[clamp(1.35rem,5.6vw,2.6rem)] font-bold leading-none tracking-[0.06em]">MERCY FOR ALL</span>
+            <span className="mt-1.5 text-[clamp(1rem,4vw,1.8rem)] font-bold leading-none tracking-[0.16em]">FOUNDATION</span>
+          </div>
           <p className="pointer-events-none mt-4 flex items-center justify-center gap-2 text-[12.5px] text-gold-200/70">
             <Rotate3d className="h-4 w-4" />
             {t.hero.spin}
@@ -41,9 +45,9 @@ export function Hero() {
             <ShieldCheck className="h-4 w-4 text-gold-300" />
             {t.hero.eyebrow}
           </p>
-          <h1 className="mt-6 font-display text-[clamp(2.5rem,7.6vw,5.2rem)] font-medium leading-[1.04] tracking-tight">
+          <h1 className="mt-6 text-[clamp(2.3rem,6.4vw,4.4rem)] font-extrabold leading-[1.12] tracking-tight">
             <span className="block text-gold-50">{t.hero.title1}</span>
-            <span className="block text-gold-gradient italic">{t.hero.title2}</span>
+            <span className="block text-gold-gradient">{t.hero.title2}</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-gold-50/70 lg:mx-0 lg:text-lg">{t.hero.sub}</p>
           <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">

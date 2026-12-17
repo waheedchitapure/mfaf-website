@@ -83,7 +83,7 @@ export function useData<T>(load: (b: Backend) => Promise<T>, initial: T) {
 export function Splash() {
   return (
     <div className="grid min-h-svh place-items-center bg-navy-900">
-      <img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="" className="h-20 w-20 animate-pulse rounded-[22%]" />
+      <img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="" className="h-20 w-20 animate-pulse" />
     </div>
   );
 }

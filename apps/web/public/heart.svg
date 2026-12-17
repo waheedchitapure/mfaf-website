@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1185" height="1023" viewBox="248 170 395 341"><defs>
+  <filter id="blur6" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="blur12" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+  <radialGradient id="ground">
+    <stop offset="0" stop-color="#1c4763"/><stop offset=".6" stop-color="#173c59"/><stop offset=".8" stop-color="#1a3e5b" stop-opacity=".7"/><stop offset="1" stop-color="#1f4461" stop-opacity="0"/></radialGradient>
+  <radialGradient id="disc" gradientUnits="userSpaceOnUse" cx="330" cy="255" r="340">
+    <stop offset="0" stop-color="#447577"/><stop offset=".4" stop-color="#35646f"/><stop offset=".75" stop-color="#22506a"/><stop offset="1" stop-color="#1a4261"/></radialGradient>
+  <linearGradient id="line" gradientUnits="userSpaceOnUse" x1="100" y1="80" x2="780" y2="700">
+    <stop offset="0" stop-color="#f4e0ac"/><stop offset=".35" stop-color="#e3c184"/><stop offset=".7" stop-color="#c2955a"/><stop offset="1" stop-color="#e2c188"/></linearGradient>
+  <linearGradient id="teal" gradientUnits="userSpaceOnUse" x1="50" y1="200" x2="300" y2="760">
+    <stop offset="0" stop-color="#67979d"/><stop offset="1" stop-color="#4a7686"/></linearGradient>
+  <linearGradient id="hand" gradientUnits="userSpaceOnUse" x1="130" y1="300" x2="430" y2="640">
+    <stop offset="0" stop-color="#f7d08a"/><stop offset=".45" stop-color="#eebc71"/><stop offset=".75" stop-color="#d9a25a"/><stop offset="1" stop-color="#a97337"/></linearGradient>
+  <linearGradient id="under" gradientUnits="userSpaceOnUse" x1="150" y1="330" x2="430" y2="640">
+    <stop offset="0" stop-color="#dca45c"/><stop offset=".5" stop-color="#c2883f"/><stop offset="1" stop-color="#8f5d2a"/></linearGradient>
+  <linearGradient id="leaf" gradientUnits="userSpaceOnUse" x1="300" y1="640" x2="460" y2="770">
+    <stop offset="0" stop-color="#3f7b85"/><stop offset="1" stop-color="#27586a"/></linearGradient>
+  <radialGradient id="heart" gradientUnits="userSpaceOnUse" cx="342" cy="232" r="300">
+    <stop offset="0" stop-color="#ffe4a8"/><stop offset=".22" stop-color="#f4cd8a"/><stop offset=".52" stop-color="#d5a35e"/><stop offset=".8" stop-color="#a9743a"/><stop offset="1" stop-color="#8a5a27"/></radialGradient>
+  <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="260" y1="190" x2="630" y2="470">
+    <stop offset="0" stop-color="#ffeab5"/><stop offset=".5" stop-color="#d9a55c"/><stop offset="1" stop-color="#b57d3c"/></linearGradient>
+</defs>
+  <clipPath id="hc"><path d="M445.5 237C428 200 392 173 347 173C290 174 251 218 251 276C251 360 362 432 445.5 508C529 432 640 360 640 276C640 218 601 174 544 173C499 173 463 200 445.5 237Z"/></clipPath>
+  <path d="M445.5 237C428 200 392 173 347 173C290 174 251 218 251 276C251 360 362 432 445.5 508C529 432 640 360 640 276C640 218 601 174 544 173C499 173 463 200 445.5 237Z" fill="url(#heart)"/>
+  <g clip-path="url(#hc)">
+    <path d="M445.5 237C428 200 392 173 347 173C290 174 251 218 251 276C251 360 362 432 445.5 508C529 432 640 360 640 276C640 218 601 174 544 173C499 173 463 200 445.5 237Z" fill="none" stroke="url(#rim)" stroke-width="16" opacity=".8" filter="url(#blur6)"/>
+    <ellipse cx="330" cy="236" rx="56" ry="40" fill="#fff2cc" opacity=".35" filter="url(#blur12)" transform="rotate(-32 330 236)"/>
+  </g></svg>

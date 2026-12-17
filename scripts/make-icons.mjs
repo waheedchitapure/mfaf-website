@@ -11,7 +11,10 @@ const BG = "#17385a";
 
 const png = (svg, size) => new Resvg(svg, { fitTo: { mode: "width", value: size } }).render().asPng();
 const image = `<image href="${data}" width="${W}" height="${H}"/>`;
-const emblem = (size) => png(`<svg xmlns="http://www.w3.org/2000/svg" width="820" height="820" viewBox="${CROP}">${image}</svg>`, size);
+// The clean vector trace of the emblem (scripts/trace-logo.mjs), in the same coordinates as the original.
+const vector = readFileSync(new URL("packages/brand/logo-vector.svg", root), "utf8").replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
+const art = `<svg x="30" y="30" width="830" height="780" viewBox="30 30 830 780">${vector}</svg>`;
+const emblem = (size) => png(`<svg xmlns="http://www.w3.org/2000/svg" width="820" height="820" viewBox="${CROP}"><rect x="35" width="820" height="820" fill="${BG}"/>${art}</svg>`, size);
 // Android may cut icons to a circle, so this one keeps a wide margin with softened edges.
 const maskable = (size) => png(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
   <defs>
@@ -19,7 +22,7 @@ const maskable = (size) => png(`<svg xmlns="http://www.w3.org/2000/svg" width="1
     <mask id="m"><rect x="70" y="70" width="860" height="860" fill="url(#f)"/></mask>
   </defs>
   <rect width="1000" height="1000" fill="${BG}"/>
-  <g mask="url(#m)"><svg x="90" y="90" width="820" height="820" viewBox="${CROP}">${image}</svg></g></svg>`, size);
+  <g mask="url(#m)"><svg x="90" y="90" width="820" height="820" viewBox="${CROP}">${art}</svg></g></svg>`, size);
 const ico = (buf, size) => {
   const head = Buffer.alloc(22);
   head.writeUInt16LE(1, 2); head.writeUInt16LE(1, 4); head.writeUInt8(size, 6); head.writeUInt8(size, 7);
@@ -29,7 +32,8 @@ const ico = (buf, size) => {
 
 for (const app of ["web", "app"]) {
   const out = (p, buf) => writeFileSync(new URL(`apps/${app}/public/${p}`, root), buf);
-  out("logo-mark.png", emblem(256));
+  // Header and footer mark: no background square.
+  out("logo-mark.png", png(`<svg xmlns="http://www.w3.org/2000/svg" width="830" height="830" viewBox="30 5 830 830">${art}</svg>`, 256));
   out("favicon.png", emblem(64));
   out("apple-touch-icon.png", emblem(180));
   out("icon-192.png", emblem(192));
